@@ -88,7 +88,7 @@ with st.sidebar:
 | 📁 Smart Contract Audit | Upload your .sol file |
     """)
     st.divider()
-    st.caption("Benchmark date: May 2025 · 15 test cases · 4 models")
+    st.caption("Benchmark date: May 2026 · 15 test cases · 4 models")
 
 # ---------------------------------------------------------------------------
 # Home — Leaderboard summary
