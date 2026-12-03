@@ -1,9 +1,11 @@
 """04_Model_Registry.py — Model specs and configuration."""
-import sys, os
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import streamlit as st
-from data.benchmark_data import MODELS, LEADERBOARD
+from data.benchmark_data import LEADERBOARD, MODELS
 
 st.set_page_config(page_title="Model Registry — SC Audit Studio", page_icon="🤖", layout="wide")
 st.title("🤖 Model Registry")

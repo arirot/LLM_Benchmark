@@ -3,7 +3,6 @@
 Upload a .sol file and run it against selected LLM models.
 """
 
-import time
 import streamlit as st
 
 st.set_page_config(page_title="Smart Contract Audit — SC Audit Studio", page_icon="📁", layout="wide")
@@ -14,15 +13,14 @@ st.markdown(
 )
 st.divider()
 
-import sys, os
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from utils.llm_clients import MODEL_AUDIT_FN, get_available_models
-from utils.parser import parse_findings, count_severity
-from utils.scoring import normalise_ttd, composite_score
-
-import pandas as pd
-import plotly.graph_objects as go
+from utils.parser import count_severity, parse_findings
+from utils.scoring import normalise_ttd
 
 SEVERITY_COLORS = {
     "critical": "#EF4444",
@@ -114,7 +112,7 @@ if uploaded_file:
                 result["findings"] = findings
                 result["severity_counts"] = count_severity(findings)
                 all_results.append(result)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 st.error(f"**{model_options[model_id]}** failed: {exc}")
             progress.progress((idx + 1) / len(selected_models))
 

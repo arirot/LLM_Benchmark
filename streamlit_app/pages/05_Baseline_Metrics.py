@@ -1,9 +1,11 @@
 """05_Baseline_Metrics.py — Scoring methodology and baselines."""
-import sys, os
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-import streamlit as st
 import plotly.graph_objects as go
+import streamlit as st
 from data.benchmark_data import BASELINE, LEADERBOARD
 
 st.set_page_config(page_title="Baseline Metrics — SC Audit Studio", page_icon="📐", layout="wide")
@@ -70,8 +72,8 @@ fig.add_hline(y=BASELINE["human_expert"], line_dash="dot", line_color="#10B981",
 fig.add_hline(y=BASELINE["static_analysis"], line_dash="dot", line_color="#F97316", annotation_text="Static floor")
 fig.update_layout(
     yaxis_range=[0, 1.05], height=360,
-    margin=dict(l=0, r=0, t=20, b=0),
+    margin={"l": 0, "r": 0, "t": 20, "b": 0},
     paper_bgcolor="white", plot_bgcolor="white",
-    font=dict(family="Inter, sans-serif"),
+    font={"family": "Inter, sans-serif"},
 )
 st.plotly_chart(fig, use_container_width=True)

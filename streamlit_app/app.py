@@ -8,14 +8,15 @@ Run locally:
 Deploy to Streamlit Cloud:
     See docs/deployment.md
 """
-import sys
 import os
+import sys
 
 # Add project root to Python path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from config import OPENAI_API_KEY, GOOGLE_API_KEY
 import google.generativeai as genai
+
+from config import GOOGLE_API_KEY
 
 genai.configure(api_key=GOOGLE_API_KEY)
 
@@ -64,9 +65,7 @@ st.markdown("""
 
 import pandas as pd
 import plotly.graph_objects as go
-import plotly.express as px
-
-from data.benchmark_data import LEADERBOARD, MODELS, CATEGORY_BREAKDOWN, BASELINE
+from data.benchmark_data import CATEGORY_BREAKDOWN, LEADERBOARD
 
 # ---------------------------------------------------------------------------
 # Sidebar
@@ -149,13 +148,13 @@ fig = go.Figure(go.Heatmap(
     text=[[f"{v}%" for v in row] for row in z_values],
     texttemplate="%{text}",
     showscale=True,
-    colorbar=dict(title="Detection %"),
+    colorbar={"title": "Detection %"},
 ))
 fig.update_layout(
     height=380,
-    margin=dict(l=0, r=0, t=20, b=0),
+    margin={"l": 0, "r": 0, "t": 20, "b": 0},
     plot_bgcolor="white",
     paper_bgcolor="white",
-    font=dict(family="Inter, sans-serif"),
+    font={"family": "Inter, sans-serif"},
 )
 st.plotly_chart(fig, use_container_width=True)

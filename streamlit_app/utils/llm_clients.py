@@ -6,7 +6,6 @@ Set the corresponding environment variables in .env before using.
 
 import os
 import time
-from typing import Optional
 
 # Load env vars from .env if running locally
 try:
@@ -236,12 +235,12 @@ def audit_with_copilot(contract_code: str) -> dict:
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _get_streamlit_secret(key: str) -> Optional[str]:
+def _get_streamlit_secret(key: str) -> str | None:
     """Safely read from st.secrets (Streamlit Cloud) without hard-failing."""
     try:
         import streamlit as st
         return st.secrets.get(key)
-    except Exception:
+    except (FileNotFoundError, KeyError, RuntimeError):
         return None
 
 
