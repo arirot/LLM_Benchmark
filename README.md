@@ -3,7 +3,8 @@
 > Benchmarking GPT-4, Claude 3.5, Gemini 1.5 Pro, and GitHub Copilot on smart contract vulnerability detection.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-red)
+# ![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-red)
+[![Streamlit App](https://streamlit.io)](https://llmbenchmark-2ccbrzugptv3gs54ajzcob.streamlit.app/)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
