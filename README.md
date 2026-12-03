@@ -68,7 +68,7 @@ Reference points:
 
 ---
 
-## Benchmark Results (May 2025)
+## Benchmark Results (May 2026)
 
 | Rank | Model | Score | Detection | Precision | Sev. Accuracy |
 |------|-------|-------|-----------|-----------|---------------|
