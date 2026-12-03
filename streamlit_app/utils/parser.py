@@ -5,7 +5,6 @@ Parse raw LLM audit responses into structured Finding objects.
 
 import re
 from dataclasses import dataclass, field
-from typing import Optional
 
 SEVERITY_LEVELS = {"critical", "high", "medium", "low"}
 
@@ -14,7 +13,7 @@ SEVERITY_LEVELS = {"critical", "high", "medium", "low"}
 class Finding:
     title: str
     severity: str         # critical | high | medium | low
-    line: Optional[int]
+    line: int | None
     description: str
     recommendation: str
     raw_block: str = field(repr=False, default="")
@@ -45,9 +44,9 @@ def parse_findings(raw_response: str) -> list[Finding]:
         if not block or "FINDING:" not in block.upper():
             continue
 
-        def _extract(label: str) -> str:
+        def _extract(label: str, text: str = block) -> str:
             pattern = rf"(?i)^{label}:\s*(.+?)(?=\n[A-Z]+:|$)"
-            match = re.search(pattern, block, re.MULTILINE | re.DOTALL)
+            match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
             return match.group(1).strip() if match else ""
 
         title       = _extract("FINDING")
@@ -59,7 +58,7 @@ def parse_findings(raw_response: str) -> list[Finding]:
         if not title:
             continue
 
-        line: Optional[int] = None
+        line: int | None = None
         try:
             digits = re.search(r"\d+", line_str)
             if digits:

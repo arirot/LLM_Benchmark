@@ -1,11 +1,13 @@
 """01_Leaderboard.py — Full leaderboard with radar chart."""
-import sys, os
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-from data.benchmark_data import LEADERBOARD, BASELINE
+import streamlit as st
+from data.benchmark_data import BASELINE, LEADERBOARD
 
 st.set_page_config(page_title="Leaderboard — SC Audit Studio", page_icon="🏆", layout="wide")
 st.title("🏆 Leaderboard")
@@ -27,16 +29,16 @@ for entry in LEADERBOARD:
         theta=metrics + [metrics[0]],
         fill="toself",
         name=entry["model_name"],
-        line=dict(color=entry["color"], width=2),
+        line={"color": entry["color"], "width": 2},
         fillcolor=entry["color"] + "22",
     ))
 
 fig.update_layout(
-    polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
+    polar={"radialaxis": {"visible": True, "range": [0, 100]}},
     showlegend=True,
     height=420,
     paper_bgcolor="white",
-    font=dict(family="Inter, sans-serif"),
+    font={"family": "Inter, sans-serif"},
 )
 st.plotly_chart(fig, use_container_width=True)
 st.divider()
