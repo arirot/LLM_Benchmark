@@ -73,7 +73,7 @@ fig.add_hline(y=BASELINE["static_analysis"], line_dash="dot", line_color="#F9731
 fig.update_layout(
     yaxis_range=[0, 1.05], height=360,
     margin={"l": 0, "r": 0, "t": 20, "b": 0},
-    paper_bgcolor="white", plot_bgcolor="white",
+    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
     font={"family": "Inter, sans-serif"},
 )
 st.plotly_chart(fig, use_container_width=True)

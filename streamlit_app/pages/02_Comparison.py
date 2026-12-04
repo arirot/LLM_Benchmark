@@ -33,7 +33,7 @@ for i, (label, key, color) in enumerate(metrics):
     fig.update_layout(
         title=label, yaxis_range=[0, 110],
         height=260, margin={"l": 0, "r": 0, "t": 40, "b": 0},
-        paper_bgcolor="white", plot_bgcolor="white",
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font={"family": "Inter, sans-serif", "size": 12},
     )
     with cols[i % 2]:
@@ -56,5 +56,5 @@ fig2 = go.Figure(go.Heatmap(
     showscale=True,
 ))
 fig2.update_layout(height=360, margin={"l": 0, "r": 0, "t": 20, "b": 0},
-                   paper_bgcolor="white", font={"family": "Inter, sans-serif"})
+                   paper_bgcolor="rgba(0,0,0,0)", font={"family": "Inter, sans-serif"})
 st.plotly_chart(fig2, use_container_width=True)
