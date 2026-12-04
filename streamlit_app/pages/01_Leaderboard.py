@@ -37,7 +37,7 @@ fig.update_layout(
     polar={"radialaxis": {"visible": True, "range": [0, 100]}},
     showlegend=True,
     height=420,
-    paper_bgcolor="white",
+    paper_bgcolor="rgba(0,0,0,0)",
     font={"family": "Inter, sans-serif"},
 )
 st.plotly_chart(fig, use_container_width=True)
