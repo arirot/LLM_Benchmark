@@ -128,18 +128,18 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
     )
 
 
-# def audit_with_zen_mimo(contract_code: str) -> dict:
-#     """Run audit using Xiaomi MiMo-V2.6 Flash (Free on OpenCode Zen)."""
-#     return _audit_openai_compatible(
-#         contract_code,
-#         model_id="zen-mimo",
-#         api_model="mimo-v2.6-flash-free",
-#         model_name="MiMo-V2.6 Flash (Zen Free)",
-#         color="#FF6900",
-#         base_url="https://opencode.ai",
-#         env_key="OPENCODE_API_KEY",
-#         signup_url="https://opencode.ai",
-#     )
+def audit_with_zen_mimo(contract_code: str) -> dict:
+    """Run audit using Xiaomi MiMo-V2.6 Flash (Free on OpenCode Zen)."""
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="zen-mimo",
+        api_model="nvidia/nemotron-3.5-rerank-8b:free",
+        model_name="Nemotron 3.5 Rerank 8B(Free)",
+        color="#FF6900",
+        base_url="https://openrouter.ai",
+        env_key="OPENROUTER_API_KEY",
+        signup_url="https://openrouter.ai",
+    )
 
 
 def audit_with_zen_nemotron(contract_code: str) -> dict:
@@ -301,7 +301,7 @@ def get_available_models() -> list[str]:
 MODEL_AUDIT_FN = {
     "openrouter-nemotron": audit_with_openrouter_nemotron,
     "openrouter-free": audit_with_openrouter_auto,
-    #"zen-mimo": audit_with_zen_mimo,
+    "zen-mimo": audit_with_zen_mimo,
     "zen-nemotron": audit_with_zen_nemotron,
     "gpt-4":   audit_with_gpt4,
     "claude":  audit_with_claude,
