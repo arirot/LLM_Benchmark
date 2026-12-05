@@ -101,12 +101,12 @@ def _audit_openai_compatible(
 
 
 def audit_with_openrouter_nemotron(contract_code: str) -> dict:
-    """Run audit using NVIDIA Nemotron 3.5 Super (Free on OpenRouter)."""
+    """Run audit using NVIDIA Nemotron 3.5 Embed 1B(Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="openrouter-nemotron",
-        api_model="nvidia/nemotron-3-ultra:free",
-        model_name="Nemotron 3 Ultra (OpenRouter Free)",
+        api_model="nvidia/nemotron-3.5-embed-1b:free",
+        model_name="Nemotron 3.5 Embed 1B (OpenRouter Free)",
         color="#76B900",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
@@ -118,9 +118,9 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
     """Run audit using OpenRouter's Free Auto-Router."""
     return _audit_openai_compatible(
         contract_code,
-        model_id="openrouter-free",
-        api_model="openrouter/free",
-        model_name="OpenRouter Free Auto-Router",
+        model_id="openrouter-google-gemma",
+        api_model="google/gemma-4-26b-a4b-it:free",
+        model_name="Gemma 4 26B A4B (OpenRouter Free)",
         color="#00F5D4",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
@@ -143,12 +143,12 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
 
 
 def audit_with_zen_nemotron(contract_code: str) -> dict:
-    """Run audit using NVIDIA Nemotron 3 Nano Omni (Free on OpenRouter)."""
+    """Run audit using NVIDIA Nemotron 3.5 Embed 1B(Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="zen-nemotron",
-        api_model="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-        model_name="Nemotron 3 Nano Omni (OpenRouter Free)",
+        api_model="nvidia/nemotron-3.5-embed-1b:free",
+        model_name="Nemotron 3.5 Embed 1B (OpenRouter Free)",
         color="#14B8A6",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",

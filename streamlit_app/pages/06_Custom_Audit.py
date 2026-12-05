@@ -239,7 +239,8 @@ if contract_code:
                 result["severity_counts"] = count_severity(findings)
                 all_results.append(result)
             except Exception as exc:  # noqa: BLE001
-                st.error(f"**{model_options[model_id]}** failed: {exc}")
+                detail = getattr(exc, "body", None) or str(exc)
+                st.error(f"**{model_options[model_id]}** failed: {detail}")
             progress.progress((idx + 1) / len(selected_models))
 
         progress.empty()
