@@ -1,7 +1,7 @@
 """
 llm_clients.py
 Wrappers for each LLM provider API.
-Set the corresponding environment variables in .env before using.
+Set the corresponding environment variables in .env or Streamlit Secrets before using.
 """
 
 import os
@@ -10,6 +10,7 @@ import time
 # Load env vars from .env if running locally
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     pass  # dotenv optional; Streamlit Cloud uses st.secrets instead
@@ -41,33 +42,37 @@ Provide only genuine findings. Do not hallucinate vulnerabilities that are not p
 
 
 # ---------------------------------------------------------------------------
-# OpenAI — GPT-4 Turbo
+# Generic OpenAI-Compatible Helper (OpenRouter, OpenCode Zen, GitHub Models)
 # ---------------------------------------------------------------------------
 
-def audit_with_gpt4(contract_code: str) -> dict:
-    """
-    Run a vulnerability audit using GPT-4 Turbo.
-    Requires: OPENAI_API_KEY in environment.
-    Get your key: https://platform.openai.com/api-keys
-    """
+
+def _audit_openai_compatible(
+    contract_code: str,
+    *,
+    model_id: str,
+    api_model: str,
+    model_name: str,
+    color: str,
+    base_url: str,
+    env_key: str,
+    signup_url: str,
+) -> dict:
+    """Shared client wrapper for OpenAI-compatible inference endpoints."""
     try:
         import openai
-    except ImportError:
-        raise ImportError("Run: pip install openai>=1.30.0")
+    except ImportError as exc:
+        raise ImportError("Run: pip install openai>=1.30.0") from exc
 
-    api_key = os.getenv("OPENAI_API_KEY") or _get_streamlit_secret("OPENAI_API_KEY")
+    api_key = os.getenv(env_key) or _get_streamlit_secret(env_key)
     if not api_key:
-        raise ValueError(
-            "OPENAI_API_KEY is not set. "
-            "Get your key at https://platform.openai.com/api-keys"
-        )
+        raise ValueError(f"{env_key} is not set. Get your key at {signup_url}")
 
-    client = openai.OpenAI(api_key=api_key)
+    client = openai.OpenAI(base_url=base_url, api_key=api_key)
     prompt = AUDIT_PROMPT_TEMPLATE.format(contract_code=contract_code)
 
     start = time.time()
     response = client.chat.completions.create(
-        model="gpt-4-turbo-2024-04-09",
+        model=api_model,
         messages=[{"role": "user", "content": prompt}],
         max_tokens=2000,
         temperature=0.1,
@@ -76,9 +81,9 @@ def audit_with_gpt4(contract_code: str) -> dict:
     text = response.choices[0].message.content or ""
 
     return {
-        "model_id": "gpt-4",
-        "model_name": "GPT-4 Turbo",
-        "color": "#10A37F",
+        "model_id": model_id,
+        "model_name": model_name,
+        "color": color,
         "raw_response": text,
         "time_seconds": round(elapsed, 2),
         "input_tokens": response.usage.prompt_tokens if response.usage else None,
@@ -87,25 +92,96 @@ def audit_with_gpt4(contract_code: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Anthropic — Claude 3.5 Sonnet
+# Free Tier Models — OpenRouter & OpenCode Zen
 # ---------------------------------------------------------------------------
 
+
+def audit_with_openrouter_nemotron(contract_code: str) -> dict:
+    """Run audit using NVIDIA Nemotron 3.5 Super (Free on OpenRouter)."""
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="openrouter-nemotron",
+        api_model="nvidia/nemotron-3.5-super-vl:free",
+        model_name="Nemotron 3.5 Super (OpenRouter Free)",
+        color="#76B900",
+        base_url="https://openrouter.ai",
+        env_key="OPENROUTER_API_KEY",
+        signup_url="https://openrouter.ai",
+    )
+
+
+def audit_with_openrouter_auto(contract_code: str) -> dict:
+    """Run audit using OpenRouter's Free Auto-Router."""
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="openrouter-free",
+        api_model="openrouter/free",
+        model_name="OpenRouter Free Auto-Router",
+        color="#00F5D4",
+        base_url="https://openrouter.ai",
+        env_key="OPENROUTER_API_KEY",
+        signup_url="https://openrouter.ai",
+    )
+
+
+def audit_with_zen_mimo(contract_code: str) -> dict:
+    """Run audit using Xiaomi MiMo-V2.6 Flash (Free on OpenCode Zen)."""
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="zen-mimo",
+        api_model="mimo-v2.6-flash-free",
+        model_name="MiMo-V2.6 Flash (Zen Free)",
+        color="#FF6900",
+        base_url="https://opencode.ai",
+        env_key="OPENCODE_API_KEY",
+        signup_url="https://opencode.ai",
+    )
+
+
+def audit_with_zen_nemotron(contract_code: str) -> dict:
+    """Run audit using Nemotron 3.5 Lightning (Free on OpenCode Zen)."""
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="zen-nemotron",
+        api_model="nemotron-3.5-lightning-free",
+        model_name="Nemotron 3.5 Lightning (Zen Free)",
+        color="#14B8A6",
+        base_url="https://opencode.ai",
+        env_key="OPENCODE_API_KEY",
+        signup_url="https://opencode.ai",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Frontier Providers — OpenAI, Anthropic, Google, GitHub Models
+# ---------------------------------------------------------------------------
+
+
+def audit_with_gpt4(contract_code: str) -> dict:
+    """Run a vulnerability audit using GPT-4o (OpenAI)."""
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="gpt-4",
+        api_model="gpt-4o",
+        model_name="GPT-4o (OpenAI)",
+        color="#10A37F",
+        base_url="https://openai.com",
+        env_key="OPENAI_API_KEY",
+        signup_url="https://openai.com",
+    )
+
+
 def audit_with_claude(contract_code: str) -> dict:
-    """
-    Run a vulnerability audit using Claude 3.5 Sonnet.
-    Requires: ANTHROPIC_API_KEY in environment.
-    Get your key: https://console.anthropic.com/settings/keys
-    """
+    """Run a vulnerability audit using Claude 3.5 Sonnet (Anthropic)."""
     try:
         import anthropic
-    except ImportError:
-        raise ImportError("Run: pip install anthropic>=0.28.0")
+    except ImportError as exc:
+        raise ImportError("Run: pip install anthropic>=0.28.0") from exc
 
     api_key = os.getenv("ANTHROPIC_API_KEY") or _get_streamlit_secret("ANTHROPIC_API_KEY")
     if not api_key:
         raise ValueError(
-            "ANTHROPIC_API_KEY is not set. "
-            "Get your key at https://console.anthropic.com/settings/keys"
+            "ANTHROPIC_API_KEY is not set. Get your key at https://anthropic.com"
         )
 
     client = anthropic.Anthropic(api_key=api_key)
@@ -131,30 +207,21 @@ def audit_with_claude(contract_code: str) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Google — Gemini 1.5 Pro
-# ---------------------------------------------------------------------------
-
 def audit_with_gemini(contract_code: str) -> dict:
-    """
-    Run a vulnerability audit using Gemini 1.5 Pro.
-    Requires: GOOGLE_API_KEY in environment.
-    Get your key: https://aistudio.google.com/app/apikey
-    """
+    """Run a vulnerability audit using Gemini 2.5 Pro (Google AI Studio Free Tier)."""
     try:
         import google.generativeai as genai
-    except ImportError:
-        raise ImportError("Run: pip install google-generativeai>=0.7.0")
+    except ImportError as exc:
+        raise ImportError("Run: pip install google-generativeai>=0.7.0") from exc
 
     api_key = os.getenv("GOOGLE_API_KEY") or _get_streamlit_secret("GOOGLE_API_KEY")
     if not api_key:
         raise ValueError(
-            "GOOGLE_API_KEY is not set. "
-            "Get your key at https://aistudio.google.com/app/apikey"
+            "GOOGLE_API_KEY is not set. Get your key at https://google.com"
         )
 
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel("gemini-1.5-pro-latest")
+    model = genai.GenerativeModel("gemini-2.5-pro")
     prompt = AUDIT_PROMPT_TEMPLATE.format(contract_code=contract_code)
 
     start = time.time()
@@ -170,75 +237,40 @@ def audit_with_gemini(contract_code: str) -> dict:
 
     return {
         "model_id": "gemini",
-        "model_name": "Gemini 1.5 Pro",
+        "model_name": "Gemini 2.5 Pro",
         "color": "#3B82F6",
         "raw_response": text,
         "time_seconds": round(elapsed, 2),
-        "input_tokens": None,   # Gemini SDK doesn't expose token counts easily
+        "input_tokens": None,
         "output_tokens": None,
     }
 
 
-# ---------------------------------------------------------------------------
-# GitHub Copilot (via OpenAI-compatible Azure endpoint)
-# ---------------------------------------------------------------------------
-
 def audit_with_copilot(contract_code: str) -> dict:
-    """
-    Run a vulnerability audit using GitHub Copilot (GPT-4o powered).
-    Requires: GITHUB_TOKEN in environment.
-    Get your token: https://github.com/settings/tokens
-    Note: Requires an active GitHub Copilot subscription.
-    """
-    try:
-        import openai
-    except ImportError:
-        raise ImportError("Run: pip install openai>=1.30.0")
-
-    github_token = os.getenv("GITHUB_TOKEN") or _get_streamlit_secret("GITHUB_TOKEN")
-    if not github_token:
-        raise ValueError(
-            "GITHUB_TOKEN is not set. "
-            "Get your token at https://github.com/settings/tokens"
-        )
-
-    # GitHub Copilot exposes an OpenAI-compatible endpoint
-    endpoint = os.getenv("GITHUB_COPILOT_ENDPOINT", "https://api.githubcopilot.com")
-    client = openai.OpenAI(
+    """Run a vulnerability audit using GitHub Models (GPT-4o via GITHUB_TOKEN)."""
+    endpoint = os.getenv("GITHUB_COPILOT_ENDPOINT", "https://azure.com")
+    return _audit_openai_compatible(
+        contract_code,
+        model_id="copilot",
+        api_model="gpt-4o",
+        model_name="GitHub Models (GPT-4o)",
+        color="#8B5CF6",
         base_url=endpoint,
-        api_key=github_token,
+        env_key="GITHUB_TOKEN",
+        signup_url="https://github.com",
     )
-    prompt = AUDIT_PROMPT_TEMPLATE.format(contract_code=contract_code)
-
-    start = time.time()
-    response = client.chat.completions.create(
-        model="gpt-4o",  # Copilot's model identifier
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=2000,
-        temperature=0.1,
-    )
-    elapsed = time.time() - start
-    text = response.choices[0].message.content or ""
-
-    return {
-        "model_id": "copilot",
-        "model_name": "GitHub Copilot",
-        "color": "#8B5CF6",
-        "raw_response": text,
-        "time_seconds": round(elapsed, 2),
-        "input_tokens": response.usage.prompt_tokens if response.usage else None,
-        "output_tokens": response.usage.completion_tokens if response.usage else None,
-    }
 
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Helpers & Model Registry
 # ---------------------------------------------------------------------------
+
 
 def _get_streamlit_secret(key: str) -> str | None:
     """Safely read from st.secrets (Streamlit Cloud) without hard-failing."""
     try:
         import streamlit as st
+
         return st.secrets.get(key)
     except (FileNotFoundError, KeyError, RuntimeError):
         return None
@@ -247,6 +279,10 @@ def _get_streamlit_secret(key: str) -> str | None:
 def get_available_models() -> list[str]:
     """Return model IDs whose API keys are currently configured."""
     available = []
+    if os.getenv("OPENROUTER_API_KEY") or _get_streamlit_secret("OPENROUTER_API_KEY"):
+        available.extend(["openrouter-nemotron", "openrouter-free"])
+    if os.getenv("OPENCODE_API_KEY") or _get_streamlit_secret("OPENCODE_API_KEY"):
+        available.extend(["zen-mimo", "zen-nemotron"])
     if os.getenv("OPENAI_API_KEY") or _get_streamlit_secret("OPENAI_API_KEY"):
         available.append("gpt-4")
     if os.getenv("ANTHROPIC_API_KEY") or _get_streamlit_secret("ANTHROPIC_API_KEY"):
@@ -259,6 +295,10 @@ def get_available_models() -> list[str]:
 
 
 MODEL_AUDIT_FN = {
+    "openrouter-nemotron": audit_with_openrouter_nemotron,
+    "openrouter-free": audit_with_openrouter_auto,
+    "zen-mimo": audit_with_zen_mimo,
+    "zen-nemotron": audit_with_zen_nemotron,
     "gpt-4":   audit_with_gpt4,
     "claude":  audit_with_claude,
     "gemini":  audit_with_gemini,

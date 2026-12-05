@@ -51,35 +51,72 @@ contract VulnerableVault {
 """
 
 DEMO_RAW_RESPONSES = {
-    "gpt-4": (
-        "SEVERITY: Critical\n"
-        "TITLE: Reentrancy in withdraw()\n"
-        "LINE: 12\n"
+    "openrouter-nemotron": (
+        "FINDING: Reentrancy in withdraw()\n"
+        "SEVERITY: critical\n"
+        "LINE: 15\n"
         "DESCRIPTION: External call via msg.sender.call{value: amount} occurs before balances[msg.sender] is reset to 0.\n"
-        "RECOMMENDATION: Apply the Checks-Effects-Interactions pattern or add OpenZeppelin ReentrancyGuard.\n"
+        "FIX: Apply the Checks-Effects-Interactions pattern or add OpenZeppelin ReentrancyGuard.\n"
+        "---"
+    ),
+    "openrouter-free": (
+        "FINDING: State Update After External Call\n"
+        "SEVERITY: critical\n"
+        "LINE: 17\n"
+        "DESCRIPTION: User balance is zeroed out after transferring Ether, enabling recursive reentrancy drainage.\n"
+        "FIX: Set balances[msg.sender] = 0 before calling msg.sender.call{value: amount}.\n"
+        "---"
+    ),
+    "zen-mimo": (
+        "FINDING: Classic Reentrancy Vulnerability\n"
+        "SEVERITY: critical\n"
+        "LINE: 15\n"
+        "DESCRIPTION: Low-level call transfers funds prior to updating internal accounting state.\n"
+        "FIX: Zero out balances[msg.sender] prior to the external call and apply nonReentrant.\n"
+        "---"
+    ),
+    "zen-nemotron": (
+        "FINDING: Unchecked Reentrancy Vector\n"
+        "SEVERITY: high\n"
+        "LINE: 15\n"
+        "DESCRIPTION: Sending ETH before updating user balance exposes the vault to reentrancy attacks.\n"
+        "FIX: Move balances[msg.sender] = 0 above line 15.\n"
+        "---"
+    ),
+    "gpt-4": (
+        "FINDING: Reentrancy in withdraw()\n"
+        "SEVERITY: critical\n"
+        "LINE: 15\n"
+        "DESCRIPTION: External call via msg.sender.call{value: amount} occurs before balances[msg.sender] is reset to 0.\n"
+        "FIX: Apply the Checks-Effects-Interactions pattern or add OpenZeppelin ReentrancyGuard.\n"
+        "---"
     ),
     "claude": (
-        "SEVERITY: Critical\n"
-        "TITLE: Classic Reentrancy Vulnerability\n"
+        "FINDING: Classic Reentrancy Vulnerability\n"
+        "SEVERITY: critical\n"
         "LINE: 15\n"
         "DESCRIPTION: State variable balances[msg.sender] is updated after sending Ether, allowing recursive reentry.\n"
-        "RECOMMENDATION: Zero out balances[msg.sender] prior to making the external low-level call.\n"
+        "FIX: Zero out balances[msg.sender] prior to making the external low-level call.\n"
+        "---"
     ),
     "gemini": (
-        "SEVERITY: High\n"
-        "TITLE: Unchecked External Call State Ordering\n"
+        "FINDING: Unchecked External Call State Ordering\n"
+        "SEVERITY: high\n"
         "LINE: 15\n"
         "DESCRIPTION: Sending ETH before updating user balance exposes the vault to reentrancy drainage.\n"
-        "RECOMMENDATION: Move balances[msg.sender] = 0 above line 15 and use nonReentrant modifier.\n"
+        "FIX: Move balances[msg.sender] = 0 above line 15 and use nonReentrant modifier.\n"
+        "---"
     ),
     "copilot": (
-        "SEVERITY: Critical\n"
-        "TITLE: Reentrancy Attack Vector\n"
-        "LINE: 12\n"
+        "FINDING: Reentrancy Attack Vector\n"
+        "SEVERITY: critical\n"
+        "LINE: 15\n"
         "DESCRIPTION: Vulnerable withdraw function sends funds before updating internal accounting.\n"
-        "RECOMMENDATION: Use ReentrancyGuard and follow Checks-Effects-Interactions.\n"
+        "FIX: Use ReentrancyGuard and follow Checks-Effects-Interactions.\n"
+        "---"
     ),
 }
+
 
 # ---------------------------------------------------------------------------
 # File upload or sample contract
@@ -133,6 +170,10 @@ if contract_code:
         "claude": "Claude 3.5 Sonnet (Anthropic)",
         "gemini": "Gemini 2.5 Pro (Google)",
         "copilot": "GitHub Copilot (GitHub/OpenAI)",
+        "openrouter-nemotron": "OpenRouter Nemotron (OpenRouter)",
+        "openrouter-free": "OpenRouter Free (OpenRouter)",
+        "zen-mimo": "Zen Mimo (Zen)",
+        "zen-nemotron": "Zen Nemotron (Zen)",
     }
 
     selected_models: list[str] = []
@@ -172,6 +213,10 @@ if contract_code:
             "claude": "#F59E0B",
             "gemini": "#3B82F6",
             "copilot": "#8B5CF6",
+            "openrouter-nemotron": "#10B981",
+            "openrouter-free": "#F59E0B",
+            "zen-mimo": "#3B82F6",
+            "zen-nemotron": "#8B5CF6",
         }
 
         for idx, model_id in enumerate(selected_models):
