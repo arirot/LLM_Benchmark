@@ -45,9 +45,10 @@ def parse_findings(raw_response: str) -> list[Finding]:
             continue
 
         def _extract(label: str, text: str = block) -> str:
-            pattern = rf"(?i)^{label}:\s*(.+?)(?=\n[A-Z]+:|$)"
+            pattern = rf"(?i)^(?:\*\*|- )?{label}:?\*?\*?\s*(.+?)(?=\n(?:\*\*|- )?[A-Z]+:|\Z)"
             match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
-            return match.group(1).strip() if match else ""
+            return match.group(1).strip().strip("*") if match else ""
+
 
         title       = _extract("FINDING")
         severity    = _extract("SEVERITY").lower()
