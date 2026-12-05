@@ -1,27 +1,18 @@
 """
 app.py — SC Audit Studio: LLM Benchmark
 Main Streamlit entry point.
-
-Run locally:
-    streamlit run streamlit_app/app.py
-
-Deploy to Streamlit Cloud:
-    See docs/deployment.md
 """
+
 import os
 import sys
 
-# Add project root to Python path
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import google.generativeai as genai
-
-from config import GOOGLE_API_KEY
-
-genai.configure(api_key=GOOGLE_API_KEY)
-
-
-import streamlit as st
+from data.benchmark_data import CATEGORY_BREAKDOWN, LEADERBOARD
 
 st.set_page_config(
     page_title="SC Audit Studio — LLM Benchmark",
@@ -31,19 +22,18 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Custom CSS — light theme matching the React dashboard
+# Custom CSS — Modern Dark Cybersecurity Theme
 # ---------------------------------------------------------------------------
-st.markdown("""
+st.markdown(
+    """
 <style>
-    /* Light theme overrides */
-    [data-testid="stAppViewContainer"] { background: #F8FAFC; }
-    [data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E2E8F0; }
-    [data-testid="stSidebar"] .stMarkdown h2 { font-size: 1.1rem; color: #1E293B; }
+    [data-testid="stAppViewContainer"] { background: #0B0F19; color: #F1F5F9; }
+    [data-testid="stSidebar"] { background: #111827; border-right: 1px solid #1E293B; }
+    [data-testid="stSidebar"] * { color: #E2E8F0 !important; }
 
-    /* Cards */
     .metric-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
+        background: #131A2A;
+        border: 1px solid #1E293B;
         border-radius: 10px;
         padding: 1.2rem 1.4rem;
     }
@@ -52,20 +42,32 @@ st.markdown("""
         font-family: monospace;
         font-size: 0.75rem;
         font-weight: 700;
-        background: #EDE9FE;
-        color: #6D28D9;
+        background: rgba(0, 245, 212, 0.12);
+        color: #00F5D4;
+        border: 1px solid rgba(0, 245, 212, 0.3);
         padding: 2px 8px;
         border-radius: 4px;
     }
-    /* Hide default Streamlit branding on the main page */
     #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
-import pandas as pd
-import plotly.graph_objects as go
-from data.benchmark_data import CATEGORY_BREAKDOWN, LEADERBOARD
+# ---------------------------------------------------------------------------
+# Sidebar
+# ---------------------------------------------------------------------------
+with st.sidebar:
+    st.markdown("## 🛡️ SC Audit Studio")
+    st.caption("AI Smart Contract Security Benchmark")
+    st.divider()
+    st.info(
+        "**1st Place Winner** · That Crypto Hackathon\n\n"
+        "Evaluates LLM vulnerability detection against static analysis baselines (**Slither & Mythril**)."
+    )
+    st.divider()
+    st.caption("Dataset: 15 Solidity Exploits · 4 Models · May 2026")
 
 # ---------------------------------------------------------------------------
 # Hero Banner & KPI Metrics
@@ -84,7 +86,7 @@ st.markdown(
             🛡️ SC Audit Studio — LLM Smart Contract Security Benchmark
         </h2>
         <p style="margin: 0; color: #94A3B8; font-size: 1rem;">
-            Benchmarking frontier LLMs against traditional static analysis tools (<b>Slither</b> &amp; <b>Mythril</b>) 
+            Benchmarking frontier LLMs against traditional static analysis tools (<b>Slither</b> &amp; <b>Mythril</b>)
             across real-world Solidity vulnerability patterns.
         </p>
     </div>
@@ -114,87 +116,98 @@ with col3:
 
 st.divider()
 
+# ---------------------------------------------------------------------------
+# Top Model Cards
+# ---------------------------------------------------------------------------
+st.subheader("🏆 Benchmark Rankings Snapshot")
+st.caption("Pre-computed hackathon benchmark calibrated against Human Auditor ceiling (0.860) and Slither/Mythril (0.550).")
 
-# ---------------------------------------------------------------------------
-# Sidebar
-# ---------------------------------------------------------------------------
-with st.sidebar:
-    st.markdown("## 🛡️ SC Audit Studio")
-    st.caption("AI Smart Contract Security Benchmark")
-    st.divider()
-    st.info(
-        "**1st Place Winner** · That Crypto Hackathon\n\n"
-        "Evaluates LLM vulnerability detection against static analysis baselines (**Slither & Mythril**)."
-    )
-    st.divider()
-    st.caption("Dataset: 15 Solidity Exploits · 4 Models · May 2026")
-
-# ---------------------------------------------------------------------------
-# Home — Leaderboard summary
-# ---------------------------------------------------------------------------
-st.title("🏆 Leaderboard")
-st.markdown("Rankings of LLM performance on smart contract vulnerability detection.")
-st.divider()
-
-# Top model cards
 cols = st.columns(4)
 for col, entry in zip(cols, LEADERBOARD):
     with col:
-        st.markdown(f"""
-<div class="metric-card">
+        st.markdown(
+            f"""
+<div class="metric-card" style="border-top: 3px solid {entry['color']};">
   <div><span class="rank-badge">Rank #{entry['rank']}</span></div>
-  <div style="font-size:1.3rem;font-weight:700;margin-top:8px;font-family:monospace">
+  <div style="font-size:1.15rem;font-weight:700;margin-top:8px;font-family:monospace;color:#F8FAFC;">
     {entry['model_name']}
   </div>
-  <div style="color:#64748B;font-size:0.85rem;margin-top:4px">Composite Score</div>
-  <div style="font-size:2rem;font-weight:800;color:{entry['color']}">
+  <div style="color:#94A3B8;font-size:0.8rem;margin-top:4px">Composite Score</div>
+  <div style="font-size:1.9rem;font-weight:800;color:{entry['color']}">
     {entry['composite_score']:.3f}
   </div>
 </div>
-""", unsafe_allow_html=True)
+""",
+            unsafe_allow_html=True,
+        )
 
 st.divider()
 
-# Detailed rankings table
-st.subheader("Detailed Rankings")
-df = pd.DataFrame([
-    {
-        "Rank": f"#{r['rank']}",
-        "Model": r["model_name"],
-        "Composite Score": f"{r['composite_score']:.3f}",
-        "Detection Rate": f"{r['detection_rate']*100:.1f}%",
-        "Precision": f"{r['precision']*100:.1f}%",
-        "Severity Accuracy": f"{r['severity_accuracy']*100:.1f}%",
-        "Time to Discovery": f"{r['time_to_discovery']*100:.1f}",
-    }
-    for r in LEADERBOARD
-])
-st.dataframe(df, use_container_width=True, hide_index=True)
+# ---------------------------------------------------------------------------
+# Executive Overview — Heatmap + Key Findings
+# ---------------------------------------------------------------------------
+left_col, right_col = st.columns([3, 2], gap="large")
+
+with left_col:
+    st.subheader("Detection Coverage by Vulnerability Class")
+    categories = list(CATEGORY_BREAKDOWN.keys())
+    model_ids = ["gpt-4", "claude", "gemini", "copilot"]
+    model_labels = ["GPT-4", "Claude", "Gemini", "Copilot"]
+    z_values = [[CATEGORY_BREAKDOWN[cat][mid] for mid in model_ids] for cat in categories]
+
+    fig = go.Figure(
+        go.Heatmap(
+            z=z_values,
+            x=model_labels,
+            y=categories,
+            colorscale="Tealgrn",
+            text=[[f"{v}%" for v in row] for row in z_values],
+            texttemplate="%{text}",
+            showscale=True,
+            colorbar={"title": "Detection %"},
+        )
+    )
+    fig.update_layout(
+        height=380,
+        margin={"l": 0, "r": 0, "t": 20, "b": 0},
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Inter, sans-serif", "color": "#E2E8F0"},
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+with right_col:
+    st.subheader("Key Research Takeaways")
+    st.markdown(
+        """
+        - **Frontier LLMs outperform static analysis:** Claude 3.5 Sonnet (**0.834**) and GPT-4 Turbo (**0.793**) beat Slither & Mythril (**0.550**) on complex logic and oracle bugs.
+        - **Semantic vs. syntactic detection:** Static analyzers catch deterministic syntax flaws in **<2s**, while LLMs excel at cross-function state reasoning.
+        - **Live open-weight auditing:** Use the **Custom Audit** page to test `.sol` contracts live against open-weight models via OpenRouter or Demo Mode.
+        """
+    )
+    st.divider()
+    st.page_link("pages/06_Custom_Audit.py", label="Launch Live .sol Contract Auditor →", icon="🔍")
+    st.page_link("pages/01_Leaderboard.py", label="View Full Metrics & Leaderboard →", icon="🏆")
+    st.page_link("pages/05_Baseline_Metrics.py", label="Inspect Scoring Methodology →", icon="📐")
 
 st.divider()
 
-# Category heatmap
-st.subheader("Detection Rate by Vulnerability Category")
-categories = list(CATEGORY_BREAKDOWN.keys())
-model_ids  = ["gpt-4", "claude", "gemini", "copilot"]
-model_labels = ["GPT-4", "Claude", "Gemini", "Copilot"]
-z_values = [[CATEGORY_BREAKDOWN[cat][mid] for mid in model_ids] for cat in categories]
-
-fig = go.Figure(go.Heatmap(
-    z=z_values,
-    x=model_labels,
-    y=categories,
-    colorscale="Blues",
-    text=[[f"{v}%" for v in row] for row in z_values],
-    texttemplate="%{text}",
-    showscale=True,
-    colorbar={"title": "Detection %"},
-))
-fig.update_layout(
-    height=380,
-    margin={"l": 0, "r": 0, "t": 20, "b": 0},
-    plot_bgcolor="white",
-    paper_bgcolor="white",
-    font={"family": "Inter, sans-serif"},
+# ---------------------------------------------------------------------------
+# Detailed Rankings Table
+# ---------------------------------------------------------------------------
+st.subheader("Detailed Evaluation Breakdown")
+df = pd.DataFrame(
+    [
+        {
+            "Rank": f"#{r['rank']}",
+            "Model": r["model_name"],
+            "Composite Score": f"{r['composite_score']:.3f}",
+            "Detection Rate": f"{r['detection_rate'] * 100:.1f}%",
+            "Precision": f"{r['precision'] * 100:.1f}%",
+            "Severity Accuracy": f"{r['severity_accuracy'] * 100:.1f}%",
+            "Time to Discovery": f"{r['time_to_discovery'] * 100:.1f}",
+        }
+        for r in LEADERBOARD
+    ]
 )
-st.plotly_chart(fig, use_container_width=True)
+st.dataframe(df, use_container_width=True, hide_index=True)
