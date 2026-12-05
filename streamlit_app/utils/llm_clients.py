@@ -115,12 +115,12 @@ def audit_with_openrouter_nemotron(contract_code: str) -> dict:
 
 
 def audit_with_openrouter_auto(contract_code: str) -> dict:
-    """Run audit using NVIDIA Nemotron 3 Embed 1B (Free on OpenRouter)."""
+    """Run audit using NVIDIA Nemotron 3.5 Lightning (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="openrouter-free",
-        api_model="nvidia/nemotron-3-embed-1b:free",
-        model_name="Nemotron 3 Embed 1B (OpenRouter Free)",
+        api_model="nvidia/nemotron-3.5-lightning:free",
+        model_name="Nemotron 3.5 Lightning (OpenRouter Free)",
         color="#00F5D4",
         base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
