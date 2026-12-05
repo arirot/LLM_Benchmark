@@ -232,6 +232,8 @@ if contract_code:
                         "color": model_colors[model_id],
                     }
                 else:
+                    if idx > 0:
+                        time.sleep(1.2)                    
                     result = MODEL_AUDIT_FN[model_id](contract_code)
 
                 findings = parse_findings(result["raw_response"])

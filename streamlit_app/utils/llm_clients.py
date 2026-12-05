@@ -129,12 +129,12 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
 
 
 def audit_with_zen_mimo(contract_code: str) -> dict:
-    """Run audit using Baidu_ERNIE-5.5-Flash-Preview (Free on OpenRouter)."""
+    """Run audit using OpenRouter Free Auto-Router (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="zen-mimo",
-        api_model="baidu/ernie-5.5-flash-preview:free",
-        model_name="Baidu_ERNIE-5.5-Flash-Preview (OpenRouter Free)",
+        api_model="openrouter/free",
+        model_name="OpenRouter Free Auto-Router (OpenRouter Free)",
         color="#FF6900",
         base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
