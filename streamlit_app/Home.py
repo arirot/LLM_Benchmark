@@ -192,6 +192,49 @@ with right_col:
 
 st.divider()
 
+
+# ---------------------------------------------------------------------------
+# Dynamic Session Feed — Latest Custom Audit Results (from 06_Custom_Audit.py)
+# ---------------------------------------------------------------------------
+st.subheader("⚡ Latest Custom Audit Run (Session Feed)")
+
+live_run = st.session_state.get("latest_live_audit")
+if live_run:
+    st.caption(
+        f"Showing live session results for **{live_run['contract_name']}** "
+        f"({live_run['mode']}) — run in Smart Contract Audit."
+    )
+    live_cols = st.columns(len(live_run["results"]))
+    for col, r in zip(live_cols, live_run["results"]):
+        crit = r["severity_counts"]["critical"]
+        high = r["severity_counts"]["high"]
+        with col:
+            st.markdown(
+                f"""
+<div class="metric-card" style="border-top: 3px solid {r['color']};">
+  <div style="font-family:monospace;font-weight:700;color:{r['color']};font-size:0.95rem;">
+    {r['model_name']}
+  </div>
+  <div style="font-size:1.7rem;font-weight:800;color:#F8FAFC;margin-top:6px;">
+    {len(r['findings'])} Finding(s)
+  </div>
+  <div style="color:#94A3B8;font-size:0.8rem;margin-top:4px;">
+    🔴 Critical: <b>{crit}</b> &nbsp;·&nbsp; 🟠 High: <b>{high}</b> &nbsp;·&nbsp; ⏱️ {r['time_seconds']}s
+  </div>
+</div>
+""",
+                unsafe_allow_html=True,
+            )
+else:
+    st.info(
+        "No custom `.sol` audit run in this session yet. "
+        "Open **Custom Audit** in the sidebar to run open-weight models (Nemotron 3 Ultra, Particle-1) "
+        "and watch the live results populate here automatically."
+    )
+
+st.divider()
+
+
 # ---------------------------------------------------------------------------
 # Detailed Rankings Table
 # ---------------------------------------------------------------------------

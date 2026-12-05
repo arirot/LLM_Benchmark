@@ -253,6 +253,11 @@ if contract_code:
             st.stop()
 
         st.success(f"Audit complete — {len(all_results)} model(s) responded.")
+        st.session_state["latest_live_audit"] = {
+            "contract_name": contract_name,
+            "mode": "Demo Mode" if demo_mode else "Live OpenRouter API",
+            "results": all_results,
+        }        
         st.divider()
 
         # ---------------------------------------------------------------------------
