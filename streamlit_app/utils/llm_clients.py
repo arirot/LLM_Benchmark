@@ -96,17 +96,17 @@ def _audit_openai_compatible(
 
 
 # ---------------------------------------------------------------------------
-# Free Tier Models — OpenRouter & OpenCode Zen
+# Free Tier Models — OpenRouter (All unlocked with OPENROUTER_API_KEY)
 # ---------------------------------------------------------------------------
 
 
 def audit_with_openrouter_nemotron(contract_code: str) -> dict:
-    """Run audit using NVIDIA Nemotron 3.5 Embed 1B(Free on OpenRouter)."""
+    """Run audit using NVIDIA Nemotron 3.5 Super VL (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="openrouter-nemotron",
-        api_model="nvidia/nemotron-3.5-embed-1b:free",
-        model_name="Nemotron 3.5 Embed 1B (OpenRouter Free)",
+        api_model="nvidia/nemotron-3.5-super-vl:free",
+        model_name="Nemotron 3.5 Super (OpenRouter Free)",
         color="#76B900",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
@@ -115,12 +115,12 @@ def audit_with_openrouter_nemotron(contract_code: str) -> dict:
 
 
 def audit_with_openrouter_auto(contract_code: str) -> dict:
-    """Run audit using OpenRouter's Free Auto-Router."""
+    """Run audit using Google Gemma 4 31B (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
-        model_id="openrouter-google-gemma",
-        api_model="google/gemma-4-26b-a4b-it:free",
-        model_name="Gemma 4 26B A4B (OpenRouter Free)",
+        model_id="openrouter-free",
+        api_model="google/gemma-4-31b-it:free",
+        model_name="Gemma 4 31B (OpenRouter Free)",
         color="#00F5D4",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
@@ -129,12 +129,12 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
 
 
 def audit_with_zen_mimo(contract_code: str) -> dict:
-    """Run audit using Xiaomi MiMo-V2.6 Flash (Free on OpenCode Zen)."""
+    """Run audit using Recursive Flint 1.1 Coding Agent (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="zen-mimo",
-        api_model="nvidia/nemotron-3.5-rerank-8b:free",
-        model_name="Nemotron 3.5 Rerank 8B(Free)",
+        api_model="recursive/flint-1.1:free",
+        model_name="Flint 1.1 Coder (OpenRouter Free)",
         color="#FF6900",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
@@ -143,12 +143,12 @@ def audit_with_zen_mimo(contract_code: str) -> dict:
 
 
 def audit_with_zen_nemotron(contract_code: str) -> dict:
-    """Run audit using NVIDIA Nemotron 3.5 Embed 1B(Free on OpenRouter)."""
+    """Run audit using Particle-1 Software Engineering Model (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="zen-nemotron",
-        api_model="nvidia/nemotron-3.5-embed-1b:free",
-        model_name="Nemotron 3.5 Embed 1B (OpenRouter Free)",
+        api_model="particle-ai/particle-1:free",
+        model_name="Particle-1 Coder (OpenRouter Free)",
         color="#14B8A6",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
