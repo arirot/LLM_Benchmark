@@ -166,14 +166,14 @@ if contract_code:
     )
 
     model_options = {
-        "gpt-4": "GPT-4o / Turbo (OpenAI)",
+        "openrouter-nemotron": "Nemotron 3 Ultra (OpenRouter Free)",
+        "openrouter-free": "Nemotron 3.5 Lightning (OpenRouter Free)",
+        "zen-mimo": "OpenRouter Free Auto-Router",
+        "zen-nemotron": "Particle-1 Coder (OpenRouter Free)",
+        "gpt-4": "GPT-4o (OpenAI)",
         "claude": "Claude 3.5 Sonnet (Anthropic)",
         "gemini": "Gemini 2.5 Pro (Google)",
-        "copilot": "GitHub Copilot (GitHub/OpenAI)",
-        "openrouter-nemotron": "OpenRouter Nemotron (OpenRouter)",
-        "openrouter-free": "OpenRouter Free (OpenRouter)",
-        "zen-mimo": "Zen Mimo (Zen)",
-        "zen-nemotron": "Zen Nemotron (Zen)",
+        "copilot": "GitHub Models (GPT-4o)",
     }
 
     selected_models: list[str] = []
