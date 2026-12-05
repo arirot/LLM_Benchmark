@@ -115,12 +115,12 @@ def audit_with_openrouter_nemotron(contract_code: str) -> dict:
 
 
 def audit_with_openrouter_auto(contract_code: str) -> dict:
-    """Run audit using Google Gemma 4 31B (Free on OpenRouter)."""
+    """Run audit using NVIDIA Nemotron 3 Embed 1B (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="openrouter-free",
-        api_model="google/gemma-4-31b-it:free",
-        model_name="Gemma 4 31B (OpenRouter Free)",
+        api_model="nvidia/nemotron-3-embed-1b:free",
+        model_name="Nemotron 3 Embed 1B (OpenRouter Free)",
         color="#00F5D4",
         base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
@@ -129,12 +129,12 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
 
 
 def audit_with_zen_mimo(contract_code: str) -> dict:
-    """Run audit using Recursive Flint 1.1 Coding Agent (Free on OpenRouter)."""
+    """Run audit using Baidu_ERNIE-5.5-Flash-Preview (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="zen-mimo",
-        api_model="recursive/flint-1.1:free",
-        model_name="Flint 1.1 Coder (OpenRouter Free)",
+        api_model="baidu/ernie-5.5-flash-preview:free",
+        model_name="Baidu_ERNIE-5.5-Flash-Preview (OpenRouter Free)",
         color="#FF6900",
         base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
