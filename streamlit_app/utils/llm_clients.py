@@ -76,6 +76,10 @@ def _audit_openai_compatible(
         messages=[{"role": "user", "content": prompt}],
         max_tokens=2000,
         temperature=0.1,
+        extra_headers={
+            "HTTP-Referer": "https://github.com",
+            "X-Title": "SC Audit Studio",
+        },        
     )
     elapsed = time.time() - start
     text = response.choices[0].message.content or ""
@@ -101,8 +105,8 @@ def audit_with_openrouter_nemotron(contract_code: str) -> dict:
     return _audit_openai_compatible(
         contract_code,
         model_id="openrouter-nemotron",
-        api_model="nvidia/nemotron-3.5-super-vl:free",
-        model_name="Nemotron 3.5 Super (OpenRouter Free)",
+        api_model="nvidia/nemotron-3-ultra:free",
+        model_name="Nemotron 3 Ultra (OpenRouter Free)",
         color="#76B900",
         base_url="https://openrouter.ai",
         env_key="OPENROUTER_API_KEY",
@@ -124,31 +128,31 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
     )
 
 
-def audit_with_zen_mimo(contract_code: str) -> dict:
-    """Run audit using Xiaomi MiMo-V2.6 Flash (Free on OpenCode Zen)."""
-    return _audit_openai_compatible(
-        contract_code,
-        model_id="zen-mimo",
-        api_model="mimo-v2.6-flash-free",
-        model_name="MiMo-V2.6 Flash (Zen Free)",
-        color="#FF6900",
-        base_url="https://opencode.ai",
-        env_key="OPENCODE_API_KEY",
-        signup_url="https://opencode.ai",
-    )
+# def audit_with_zen_mimo(contract_code: str) -> dict:
+#     """Run audit using Xiaomi MiMo-V2.6 Flash (Free on OpenCode Zen)."""
+#     return _audit_openai_compatible(
+#         contract_code,
+#         model_id="zen-mimo",
+#         api_model="mimo-v2.6-flash-free",
+#         model_name="MiMo-V2.6 Flash (Zen Free)",
+#         color="#FF6900",
+#         base_url="https://opencode.ai",
+#         env_key="OPENCODE_API_KEY",
+#         signup_url="https://opencode.ai",
+#     )
 
 
 def audit_with_zen_nemotron(contract_code: str) -> dict:
-    """Run audit using Nemotron 3.5 Lightning (Free on OpenCode Zen)."""
+    """Run audit using NVIDIA Nemotron 3 Nano Omni (Free on OpenRouter)."""
     return _audit_openai_compatible(
         contract_code,
         model_id="zen-nemotron",
-        api_model="nemotron-3.5-lightning-free",
-        model_name="Nemotron 3.5 Lightning (Zen Free)",
+        api_model="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        model_name="Nemotron 3 Nano Omni (OpenRouter Free)",
         color="#14B8A6",
-        base_url="https://opencode.ai",
-        env_key="OPENCODE_API_KEY",
-        signup_url="https://opencode.ai",
+        base_url="https://openrouter.ai",
+        env_key="OPENROUTER_API_KEY",
+        signup_url="https://openrouter.ai",
     )
 
 
@@ -297,7 +301,7 @@ def get_available_models() -> list[str]:
 MODEL_AUDIT_FN = {
     "openrouter-nemotron": audit_with_openrouter_nemotron,
     "openrouter-free": audit_with_openrouter_auto,
-    "zen-mimo": audit_with_zen_mimo,
+    #"zen-mimo": audit_with_zen_mimo,
     "zen-nemotron": audit_with_zen_nemotron,
     "gpt-4":   audit_with_gpt4,
     "claude":  audit_with_claude,
