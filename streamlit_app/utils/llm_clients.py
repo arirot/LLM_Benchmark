@@ -108,7 +108,7 @@ def audit_with_openrouter_nemotron(contract_code: str) -> dict:
         api_model="nvidia/nemotron-3.5-super-vl:free",
         model_name="Nemotron 3.5 Super (OpenRouter Free)",
         color="#76B900",
-        base_url="https://openrouter.ai",
+        base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
         signup_url="https://openrouter.ai",
     )
@@ -122,7 +122,7 @@ def audit_with_openrouter_auto(contract_code: str) -> dict:
         api_model="google/gemma-4-31b-it:free",
         model_name="Gemma 4 31B (OpenRouter Free)",
         color="#00F5D4",
-        base_url="https://openrouter.ai",
+        base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
         signup_url="https://openrouter.ai",
     )
@@ -136,7 +136,7 @@ def audit_with_zen_mimo(contract_code: str) -> dict:
         api_model="recursive/flint-1.1:free",
         model_name="Flint 1.1 Coder (OpenRouter Free)",
         color="#FF6900",
-        base_url="https://openrouter.ai",
+        base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
         signup_url="https://openrouter.ai",
     )
@@ -150,7 +150,7 @@ def audit_with_zen_nemotron(contract_code: str) -> dict:
         api_model="particle-ai/particle-1:free",
         model_name="Particle-1 Coder (OpenRouter Free)",
         color="#14B8A6",
-        base_url="https://openrouter.ai",
+        base_url="https://openrouter.ai" + "/api/v1",
         env_key="OPENROUTER_API_KEY",
         signup_url="https://openrouter.ai",
     )
