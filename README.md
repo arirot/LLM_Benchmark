@@ -121,7 +121,7 @@ See `.env.example` for all required variables. Each key must be obtained from th
 
 ---
 
-## Deploying to Streamlit Cloud (Free)
+<!-- ## Deploying to Streamlit Cloud (Free)
 
 See `docs/deployment.md` for full step-by-step instructions.
 
@@ -132,7 +132,7 @@ See `docs/deployment.md` for full step-by-step instructions.
 4. Add API keys in the Secrets panel (TOML format)
 5. Click Deploy
 
----
+--- -->
 
 ## License
 
