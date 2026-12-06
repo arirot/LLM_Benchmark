@@ -172,7 +172,7 @@ if contract_code:
         "zen-nemotron": "Particle-1 Coder (OpenRouter Free)",
         "gpt-4": "GPT-4o (OpenAI)",
         "claude": "Claude 3.5 Sonnet (Anthropic)",
-        "gemini": "Gemini 2.5 Pro (Google)",
+        "gemini": "Gemini 4 Hydrogen / Flash(Google)",
         "copilot": "GitHub Models (GPT-4o)",
     }
 

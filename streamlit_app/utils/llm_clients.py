@@ -212,7 +212,7 @@ def audit_with_claude(contract_code: str) -> dict:
 
 
 def audit_with_gemini(contract_code: str) -> dict:
-    """Run a vulnerability audit using Gemini 3.8 Flash (Google AI Studio Free Tier)."""
+    """Run a vulnerability audit using Google AI Studio Free Tier with automatic fallback."""
     try:
         from google import genai
     except ImportError as exc:
@@ -227,36 +227,49 @@ def audit_with_gemini(contract_code: str) -> dict:
     client = genai.Client(api_key=api_key)
     prompt = AUDIT_PROMPT_TEMPLATE.format(contract_code=contract_code)
 
-    start = time.time()
-    interaction = client.interactions.create(
-        model="gemini-3.8-flash",
-        input=prompt,
-        generation_config={
-            "max_output_tokens": 2000,
-            "temperature": 0.1,
-        },
-    )
-    elapsed = time.time() - start
+    # Priority order of free-tier Google AI Studio models
+    candidate_models = [
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+    ]
 
-    # Extract text from the Interactions API response
-    text = ""
-    if getattr(interaction, "outputs", None):
-        text_blocks = [
-            o.text
-            for o in interaction.outputs
-            if getattr(o, "type", "") == "text" and getattr(o, "text", None)
-        ]
-        text = "\n".join(text_blocks)
+    last_exc = None
+    for model_slug in candidate_models:
+        try:
+            start = time.time()
+            interaction = client.interactions.create(
+                model=model_slug,
+                input=prompt,
+            )
+            elapsed = time.time() - start
 
-    return {
-        "model_id": "gemini",
-        "model_name": "Gemini 3.8 Flash",
-        "color": "#3B82F6",
-        "raw_response": text,
-        "time_seconds": round(elapsed, 2),
-        "input_tokens": None,
-        "output_tokens": None,
-    }
+            text = ""
+            if getattr(interaction, "outputs", None):
+                text_blocks = [
+                    o.text
+                    for o in interaction.outputs
+                    if getattr(o, "type", "") == "text" and getattr(o, "text", None)
+                ]
+                text = "\n".join(text_blocks)
+
+            return {
+                "model_id": "gemini",
+                "model_name": f"Gemini ({model_slug})",
+                "color": "#3B82F6",
+                "raw_response": text,
+                "time_seconds": round(elapsed, 2),
+                "input_tokens": None,
+                "output_tokens": None,
+            }
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if "service_unavailable" in str(exc).lower() or "503" in str(exc):
+                continue
+            raise
+
+    raise RuntimeError(f"All Gemini free-tier models temporarily unavailable: {last_exc}")
+
 
 
 
