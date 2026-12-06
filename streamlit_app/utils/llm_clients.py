@@ -212,11 +212,11 @@ def audit_with_claude(contract_code: str) -> dict:
 
 
 def audit_with_gemini(contract_code: str) -> dict:
-    """Run a vulnerability audit using Gemini 2.5 Pro (Google AI Studio Free Tier)."""
+    """Run a vulnerability audit using Gemini 3.8 Flash (Google AI Studio Free Tier)."""
     try:
-        import google.generativeai as genai
+        from google import genai
     except ImportError as exc:
-        raise ImportError("Run: pip install google-generativeai>=0.7.0") from exc
+        raise ImportError("Run: pip install google-genai>=1.55.0") from exc
 
     api_key = os.getenv("GOOGLE_API_KEY") or _get_streamlit_secret("GOOGLE_API_KEY")
     if not api_key:
@@ -224,30 +224,40 @@ def audit_with_gemini(contract_code: str) -> dict:
             "GOOGLE_API_KEY is not set. Get your key at https://google.com"
         )
 
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel("gemini-2.5-pro")
+    client = genai.Client(api_key=api_key)
     prompt = AUDIT_PROMPT_TEMPLATE.format(contract_code=contract_code)
 
     start = time.time()
-    response = model.generate_content(
-        prompt,
-        generation_config=genai.types.GenerationConfig(
-            max_output_tokens=2000,
-            temperature=0.1,
-        ),
+    interaction = client.interactions.create(
+        model="gemini-3.8-flash",
+        input=prompt,
+        generation_config={
+            "max_output_tokens": 2000,
+            "temperature": 0.1,
+        },
     )
     elapsed = time.time() - start
-    text = response.text if hasattr(response, "text") else ""
+
+    # Extract text from the Interactions API response
+    text = ""
+    if getattr(interaction, "outputs", None):
+        text_blocks = [
+            o.text
+            for o in interaction.outputs
+            if getattr(o, "type", "") == "text" and getattr(o, "text", None)
+        ]
+        text = "\n".join(text_blocks)
 
     return {
         "model_id": "gemini",
-        "model_name": "Gemini 2.5 Pro",
+        "model_name": "Gemini 3.8 Flash",
         "color": "#3B82F6",
         "raw_response": text,
         "time_seconds": round(elapsed, 2),
         "input_tokens": None,
         "output_tokens": None,
     }
+
 
 
 def audit_with_copilot(contract_code: str) -> dict:
