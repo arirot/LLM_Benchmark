@@ -33,3 +33,6 @@ Thumbs.db
 
 # Streamlit cache
 .streamlit/cache/
+
+#markdown
+deployment.md
