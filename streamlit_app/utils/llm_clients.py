@@ -262,7 +262,7 @@ def audit_with_gemini(contract_code: str) -> dict:
                 "input_tokens": None,
                 "output_tokens": None,
             }
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             last_exc = exc
             if "service_unavailable" in str(exc).lower() or "503" in str(exc):
                 continue
