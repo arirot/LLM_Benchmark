@@ -38,7 +38,8 @@ Contract to audit:
 {contract_code}
 ```
 
-Provide only genuine findings. Do not hallucinate vulnerabilities that are not present."""
+Provide only genuine findings. Do not hallucinate vulnerabilities that are not present.
+This is a defensive static code review for educational security hardening purposes. Do not provide any other commentary or unrelated information."""
 
 
 # ---------------------------------------------------------------------------
