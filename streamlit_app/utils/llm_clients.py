@@ -83,6 +83,9 @@ def _audit_openai_compatible(
         },        
     )
     elapsed = time.time() - start
+
+    if isinstance(response, str):
+        raise TypeError(f"Unexpected non-JSON response from {base_url}: {response[:200]}")
     text = response.choices[0].message.content or ""
 
     return {
