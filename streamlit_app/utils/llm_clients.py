@@ -276,21 +276,18 @@ def audit_with_gemini(contract_code: str) -> dict:
 
 
 
-
 def audit_with_copilot(contract_code: str) -> dict:
     """Run a vulnerability audit using GitHub Models (GPT-4o via GITHUB_TOKEN)."""
-    endpoint = os.getenv("GITHUB_COPILOT_ENDPOINT", "https://github.ai")
     return _audit_openai_compatible(
         contract_code,
         model_id="copilot",
-        api_model="openai/gpt-4o",
+        api_model="gpt-4o",
         model_name="GitHub Models (GPT-4o)",
         color="#8B5CF6",
-        base_url=endpoint,
+        base_url="https://azure.com",
         env_key="GITHUB_TOKEN",
         signup_url="https://github.com",
     )
-
 
 # ---------------------------------------------------------------------------
 # Helpers & Model Registry
