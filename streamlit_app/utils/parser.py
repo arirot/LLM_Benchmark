@@ -44,11 +44,10 @@ def parse_findings(raw_response: str) -> list[Finding]:
         if not block or "FINDING:" not in block.upper():
             continue
 
-
-    def _extract(label: str, text: str = block) -> str:
-        pattern = rf"(?i)^(?:\*\*|[-*#]\s*)?{label}:?\*?\*?\s*(.+?)(?=\n(?:\*\*|[-*#]\s*)?[A-Z]+:|\Z)"
-        match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
-        return match.group(1).strip().strip("*") if match else ""
+        def _extract(label: str, text: str = block) -> str:
+            pattern = rf"(?i)^(?:\*\*|[-*#]\s*)?{label}:?\*?\*?\s*(.+?)(?=\n(?:\*\*|[-*#]\s*)?[A-Z]+:|\Z)"
+            match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
+            return match.group(1).strip().strip("*") if match else ""
 
 
         title       = _extract("FINDING")
