@@ -275,7 +275,6 @@ def audit_with_gemini(contract_code: str) -> dict:
     raise RuntimeError(f"All Gemini free-tier models temporarily unavailable: {last_exc}")
 
 
-
 def audit_with_copilot(contract_code: str) -> dict:
     """Run a vulnerability audit using GitHub Models (GPT-4o via GITHUB_TOKEN)."""
     return _audit_openai_compatible(
@@ -284,7 +283,7 @@ def audit_with_copilot(contract_code: str) -> dict:
         api_model="gpt-4o",
         model_name="GitHub Models (GPT-4o)",
         color="#8B5CF6",
-        base_url="https://azure.com",
+        base_url="https://inference.ai." + "azure.com",
         env_key="GITHUB_TOKEN",
         signup_url="https://github.com",
     )
